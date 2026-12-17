@@ -1,1 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>رصد فرص السوق</title>
 
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #0b1120;
+      color: #eef4ff;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px 16px;
+    }
+
+    .hero {
+      padding: 25px;
+      border: 1px solid #283a56;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #182b48, #111b2e);
+    }
+
+    h1 { margin: 0 0 12px; font-size: 26px; }
+    h2 { font-size: 20px; }
+
+    p {
+      color: #b1c0d5;
+      line-height: 1.8;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 20px;
+      background: #4b8cff;
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .status { color: #aebed5; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card, .info {
+      background: #152238;
+      border: 1px solid #293b54;
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .coin {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      color: #47e5ac;
+      background: #123c36;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #293b54;
+      color: #c7d4e6;
+    }
+
+    .row strong { color: white; direction: ltr; }
+    .note { font-size: 13px; color: #aebed5; }
+    .warning { color: #ffd18a; }
+    a { color: #8bb8ff; }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>🔎 رصد فرص السوق</h1>
+      <p>
+        فحص تلقائي لأعلى 15 زوجًا مقابل USDT من حيث حجم التداول
+        على Binance، باستخدام شموع الساعة المغلقة.
+      </p>
+      <p class="warning">
+        تنبيه: هذه إشارات تعليمية وليست توصيات مالية شخصية،
+        ولا تضمن الربح أو تنفيذ الأوامر بالأسعار المعروضة.
+      </p>
+    </section>
+
+    <div class="controls">
+      <button id="scanButton" onclick="scanMarket()">فحص السوق الآن</button>
+      <span id="status" class="status">جارٍ التجهيز...</span>
+    </div>
+
+    <section class="info">
+      <h2>كيف تُختار الفرصة؟</h2>
+      <p>
+        يُشترط أن يكون سعر إغلاق الشمعة فوق متوسط 20،
+        ومتوسط 20 فوق متوسط 50، وأن يكون RSI بين 50 و70،
+        وحجم الشمعة أعلى من متوسط حجم آخر 20 شمعة سابقة.
+      </p>
+      <p class="note">
+        سعر الدخول المعروض هو إغلاق آخر شمعة مكتملة، وليس بالضرورة
+        السعر الحالي. وقف الخسارة 2% والهدف 4% مثالان ثابتان،
+        وليسا مبنيين على مستويات دعم أو مقاومة.
+      </p>
+    </section>
+
+    <h2>الفرص المكتشفة</h2>
+    <div id="results" class="grid"></div>
+
+    <p class="note">
+      يتم تحديث الفحص كل 5 دقائق. قد تتعذر بيانات Binance حسب بلدك
+      أو الشبكة. لا تشمل هذه النسخة رصد صفقات الحيتان.
+    </p>
+  </main>
+
+  <script>
+    const API = "https://api.binance.com";
+    let scanning = false;
+
+    function ema(values, period) {
+      let value = values[0];
+      const multiplier = 2 / (period + 1);
+
+      for (let i = 1; i < values.length; i++) {
+        value = (values[i] - value) * multiplier + value;
+      }
+
+      return value;
+    }
+
+    function rsi(values, period = 14) {
+      let gains = 0;
+      let losses = 0;
+
+      // RSI محسوب بطريقة Wilder باستخدام جميع القيم المتاحة.
+      for (let i = 1; i <= period; i++) {
+        const change = values[i] - values[i - 1];
+        gains += Math.max(change, 0);
+        losses += Math.max(-change, 0);
+      }
+
+      let avgGain = gains / period;
+      let avgLoss = losses / period;
+
+      for (let i = period + 1; i < values.length; i++) {
+        const change = values[i] - values[i - 1];
+        avgGain = (avgGain * (period - 1) + Math.max(change, 0)) / period;
+        avgLoss = (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
+      }
+
+      if (avgLoss === 0) return avgGain === 0 ? 50 : 100;
+      return 100 - (100 / (1 + avgGain / avgLoss));
+    }
+
+    function formatPrice(value) {
+      return Number(value).toLocaleString("en-US", {
+        maximumFractionDigits: 8
+      });
+    }
+
+    async function fetchJSON(path) {
+      const response = await fetch(API + path);
+
+      if (!response.ok) {
+        throw new Error("تعذر الاتصال ببيانات Binance");
+      }
+
+      return response.json();
+    }
+
+    async function analyzeCoin(symbol) {
+      const data = await fetchJSON(
+        "/api/v3/klines?symbol=" +
+        encodeURIComponent(symbol) +
+        "&interval=1h&limit=120"
+      );
+
+      // نستبعد آخر شمعة لأنها قد لا تكون اكتملت بعد.
+      const candles = data.slice(0, -1);
+      if (candles.length < 60) return null;
+
+      const closes = candles.map(c => Number(c[4]));
+      const volumes = candles.map(c => Number(c[5]));
+
+      const price = closes[closes.length - 1];
+      const currentVolume = volumes[volumes.length - 1];
+      const previousVolumes = volumes.slice(-21, -1);
+      const averageVolume =
+        previousVolumes.reduce((sum, v) => sum + v, 0) /
+        previousVolumes.length;
+
+      const ema20 = ema(closes, 20);
+      const ema50 = ema(closes, 50);
+      const rsiValue = rsi(closes);
+
+      const matched =
+        price > ema20 &&
+        ema20 > ema50 &&
+        rsiValue >= 50 &&
+        rsiValue <= 70 &&
+        currentVolume > averageVolume;
+
+      if (!matched) return null;
+
+      return {
+        symbol,
+        price,
+        stop: price * 0.98,
+        target: price * 1.04,
+        rsi: rsiValue,
+        volumeRatio: currentVolume / averageVolume
+      };
+    }
+
+    function displayResults(opportunities) {
+      const results = document.getElementById("results");
+
+      if (!opportunities.length) {
+        results.innerHTML = `
+          <div class="info">
+            لم تتوفر فرصة مطابقة للشروط في العملات التي تم فحصها.
+            الأفضل انتظار تحقق الشروط.
+          </div>
+        `;
+        return;
+      }
+
+      results.innerHTML = opportunities.map(coin => `
+        <article class="card">
+          <div class="coin">
+            <h2 dir="ltr">${coin.symbol}</h2>
+            <span class="badge">شروط شراء متحققة</span>
+          </div>
+
+          <div class="row">
+            <span>إغلاق آخر شمعة</span>
+            <strong>${formatPrice(coin.price)} USDT</strong>
+          </div>
+
+          <div class="row">
+            <span>وقف افتراضي −2%</span>
+            <strong>${formatPrice(coin.stop)} USDT</strong>
+          </div>
+
+          <div class="row">
+            <span>هدف افتراضي +4%</span>
+            <strong>${formatPrice(coin.target)} USDT</strong>
+          </div>
+
+          <div class="row">
+            <span>RSI</span>
+            <strong>${coin.rsi.toFixed(1)}</strong>
+          </div>
+
+          <div class="row">
+            <span>الحجم مقارنة بالمتوسط</span>
+            <strong>${coin.volumeRatio.toFixed(2)}x</strong>
+          </div>
+
+          <p class="note">
+            تحقق من السعر الحالي والسيولة قبل أي قرار.
+          </p>
+        </article>
+      `).join("");
+    }
+
+    async function scanMarket() {
+      if (scanning) return;
+
+      scanning = true;
+      const button = document.getElementById("scanButton");
+      const status = document.getElementById("status");
+      const results = document.getElementById("results");
+
+      button.disabled = true;
+      status.textContent = "جارٍ جلب البيانات وفحص العملات...";
+      results.innerHTML = "";
+
+      try {
+        const tickers = await fetchJSON("/api/v3/ticker/24hr");
+
+        const symbols = tickers
+          .filter(t =>
+            /^[A-Z0-9]+USDT$/.test(t.symbol) &&
+            Number(t.quoteVolume) > 0 &&
+            !/(UP|DOWN|BULL|BEAR)USDT$/.test(t.symbol) &&
+            !["USDCUSDT", "FDUSDUSDT", "TUSDUSDT", "DAIUSDT"].includes(t.symbol)
+          )
+          .sort((a, b) => Number(b.quoteVolume) - Number(a.quoteVolume))
+          .slice(0, 15)
+          .map(t => t.symbol);
+
+        if (!symbols.length) throw new Error("لم يتم العثور على أزواج للفحص.");
+
+        const checks = await Promise.allSettled(symbols.map(analyzeCoin));
+        const successful = checks.filter(c => c.status === "fulfilled");
+        const failed = checks.length - successful.length;
+
+        if (!successful.length) {
+          throw new Error("تعذر فحص العملات حاليًا.");
+        }
+
+        const opportunities = successful
+          .map(c => c.value)
+          .filter(Boolean);
+
+        displayResults(opportunities);
+
+        const time = new Date().toLocaleTimeString("ar");
+        status.textContent =
+          `آخر فحص: ${time} — تم فحص ${successful.length} زوجًا` +
+          (failed ? `، وتعذر فحص ${failed}` : "");
+      } catch (error) {
+        status.textContent = "تعذر إكمال الفحص.";
+        results.innerHTML = "";
+
+        const message = document.createElement("div");
+        message.className = "info";
+        message.textContent =
+          "تعذر جلب البيانات. تحقق من اتصالك أو من توفر Binance في منطقتك، ثم حاول مرة أخرى.";
+        results.appendChild(message);
+      } finally {
+        scanning = false;
+        button.disabled = false;
+      }
+    }
+
+    scanMarket();
+    setInterval(scanMarket, 5 * 60 * 1000);
+  </script>
+</body>
+</html>
