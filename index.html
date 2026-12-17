@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KF00 AI | تحليل السوق</title>
+  <title>KF00 AI | قناص الفيوتشر</title>
 
   <style>
     :root {
@@ -28,12 +28,13 @@
       background: var(--bg);
       color: var(--text);
       font-family: Tahoma, Arial, sans-serif;
+      line-height: 1.7;
     }
 
     header {
       max-width: 1100px;
       margin: auto;
-      padding: 20px 15px 10px;
+      padding: 22px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -52,270 +53,157 @@
 
     .header-note {
       color: var(--muted);
-      font-size: 12px;
+      font-size: 13px;
+      text-align: left;
     }
 
     main {
       max-width: 1100px;
       margin: auto;
-      padding: 8px 12px 30px;
+      padding: 0 15px 40px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, .12);
+      border-radius: 16px;
+      padding: 20px;
     }
 
-    .controls {
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .description {
+      color: var(--muted);
+      margin: 6px 0 0;
+      font-size: 14px;
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+      border-radius: 9px;
+    }
+
+    button {
+      border: 0;
+      background: var(--green);
+      color: #07150f;
+      padding: 10px 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .settings {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 10px;
-      align-items: end;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
     }
 
     label {
       display: block;
-      margin-bottom: 7px;
       color: var(--muted);
-      font-size: 12px;
-    }
-
-    input, select, button {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: #0d1625;
-      color: var(--text);
-      font: inherit;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--blue);
-    }
-
-    button {
-      cursor: pointer;
-      background: var(--green);
-      border-color: var(--green);
-      color: #061b16;
-      font-weight: bold;
-      min-width: 100px;
-    }
-
-    button:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
-
-    .top-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-      align-items: flex-start;
-    }
-
-    .signal-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .pair {
-      direction: ltr;
-      text-align: right;
-      font-size: 20px;
-      font-weight: bold;
-      overflow-wrap: anywhere;
-    }
-
-    .signal-title {
-      margin: 10px 0;
-      color: var(--yellow);
-      font-weight: bold;
-      font-size: 15px;
-      line-height: 1.8;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag {
-      padding: 5px 8px;
-      background: #1c2b40;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .price-box {
-      direction: ltr;
-      text-align: left;
-      min-width: 120px;
-    }
-
-    .price-label {
-      color: var(--muted);
-      font-size: 11px;
-      margin-bottom: 6px;
-    }
-
-    .price {
-      font-size: clamp(20px, 5vw, 30px);
-      font-weight: bold;
-      color: var(--text);
-      overflow-wrap: anywhere;
-    }
-
-    .change {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 5px 8px;
-      border-radius: 7px;
-      background: rgba(35, 212, 160, .12);
-      color: var(--green);
-      font-size: 12px;
-      font-weight: bold;
-    }
-
-    .change.negative {
-      color: var(--red);
-      background: rgba(255, 100, 120, .12);
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 16px 0;
-    }
-
-    .section-title {
-      margin: 0 0 12px;
-      font-size: 15px;
-    }
-
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: center;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--inner);
-      border: 1px solid var(--border);
       font-size: 13px;
     }
 
-    .status-value {
-      color: var(--yellow);
+    select,
+    input {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      background: var(--inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .status {
+      margin: 20px 0 12px;
+      color: var(--blue);
+      font-size: 14px;
+    }
+
+    .results {
+      display: grid;
+      gap: 10px;
+    }
+
+    .result {
+      background: var(--inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .symbol {
+      font-size: 17px;
+      font-weight: bold;
+      direction: ltr;
+    }
+
+    .badge {
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 13px;
       font-weight: bold;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 9px;
-      margin-top: 12px;
+    .buy {
+      color: var(--green);
+      background: rgba(35, 212, 160, 0.12);
     }
 
-    .stat {
-      background: var(--inner);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 9px;
-      text-align: center;
-      min-width: 0;
-    }
-
-    .stat span {
-      display: block;
-      color: var(--muted);
-      font-size: 11px;
-      margin-bottom: 8px;
-    }
-
-    .stat strong {
-      display: block;
-      direction: ltr;
-      font-size: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .green { color: var(--green); }
-    .red { color: var(--red); }
-    .blue { color: var(--blue); }
-
-    .reasons {
-      margin: 12px 0 0;
-      padding: 0 18px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 2;
-    }
-
-    .chart {
-      height: 480px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #0d1421;
-    }
-
-    .chart iframe {
-      border: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .notice {
-      margin: 10px 0 0;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.9;
-    }
-
-    .error {
+    .sell {
       color: var(--red);
-      font-size: 12px;
+      background: rgba(255, 100, 120, 0.12);
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
       margin-top: 10px;
-      line-height: 1.8;
-    }
-
-    footer {
-      text-align: center;
       color: var(--muted);
-      font-size: 11px;
-      padding: 4px 15px 20px;
-      line-height: 1.8;
+      font-size: 13px;
     }
 
-    @media (max-width: 600px) {
-      .controls {
-        grid-template-columns: 1fr 1fr;
-      }
+    .details strong {
+      color: var(--text);
+    }
 
-      .controls button {
-        grid-column: 1 / -1;
-      }
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 18px 0 0;
+    }
 
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .card {
-        padding: 13px;
-      }
-
-      .chart {
-        height: 420px;
-      }
+    .warning {
+      color: var(--yellow);
     }
   </style>
 </head>
@@ -323,334 +211,362 @@
 <body>
   <header>
     <div class="logo">KF00 <span>AI</span></div>
-    <div class="header-note">لوحة متابعة وتحليل السوق</div>
+    <div class="header-note">مراقبة سوق العقود الآجلة</div>
   </header>
 
   <main>
     <section class="card">
-      <div class="controls">
+      <div class="card-head">
         <div>
-          <label for="symbol">العملة مقابل USDT</label>
-          <input
-            id="symbol"
-            type="text"
-            value="BTCUSDT"
-            placeholder="مثال: BTCUSDT"
-            autocomplete="off"
-            dir="ltr"
-          >
+          <h1>🎯 قناص الفيوتشر</h1>
+          <p class="description">
+            يراقب عقود USDT الدائمة المتاحة على Binance Futures.
+          </p>
         </div>
 
-        <div>
-          <label for="interval">الإطار الزمني</label>
+        <button id="scanBtn" type="button">فحص الآن</button>
+      </div>
+
+      <div class="settings">
+        <label>
+          الإطار الزمني
           <select id="interval">
+            <option value="1m" selected>دقيقة</option>
             <option value="5m">5 دقائق</option>
             <option value="15m">15 دقيقة</option>
-            <option value="1h" selected>ساعة</option>
-            <option value="4h">4 ساعات</option>
-            <option value="1d">يوم</option>
           </select>
-        </div>
+        </label>
 
-        <button id="loadButton" type="button">عرض التحليل</button>
+        <label>
+          حجم الشمعة مقارنة بالمتوسط
+          <select id="volumeMultiplier">
+            <option value="2">ضعفان</option>
+            <option value="3" selected>3 أضعاف</option>
+            <option value="5">5 أضعاف</option>
+          </select>
+        </label>
+
+        <label>
+          أقل نسبة شراء أو بيع هجومي
+          <select id="flowThreshold">
+            <option value="50">50%</option>
+            <option value="55" selected>55%</option>
+            <option value="60">60%</option>
+            <option value="70">70%</option>
+          </select>
+        </label>
+
+        <label>
+          أقل حجم للشمعة بالدولار التقريبي
+          <input
+            id="minVolume"
+            type="number"
+            min="0"
+            step="10000"
+            value="100000"
+          >
+        </label>
       </div>
 
-      <div id="error" class="error" role="alert"></div>
-    </section>
-
-    <section class="card">
-      <div class="top-row">
-        <div class="signal-info">
-          <div class="pair" id="pairName">BTCUSDT</div>
-          <div class="signal-title" id="headline">جارٍ تحميل البيانات...</div>
-
-          <div class="tags">
-            <span class="tag">SPOT</span>
-            <span class="tag" id="timeframeTag">ساعة</span>
-            <span class="tag">Binance</span>
-          </div>
-        </div>
-
-        <div class="price-box">
-          <div class="price-label">السعر الحالي · USDT</div>
-          <div class="price" id="price">—</div>
-          <div class="change" id="change">—</div>
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
-      <h2 class="section-title">استراتيجية الاتجاه والارتداد</h2>
-
-      <div class="status-bar">
-        <span>حالة الاستراتيجية</span>
-        <span class="status-value" id="strategySignal">جارٍ التحليل...</span>
-      </div>
-
-      <div class="grid">
-        <div class="stat">
-          <span>الدخول الافتراضي</span>
-          <strong class="blue" id="entry">—</strong>
-        </div>
-
-        <div class="stat">
-          <span>وقف الخسارة الافتراضي</span>
-          <strong class="red" id="stop">—</strong>
-        </div>
-
-        <div class="stat">
-          <span>الهدف الافتراضي</span>
-          <strong class="green" id="target">—</strong>
-        </div>
-
-        <div class="stat">
-          <span>RSI · 14</span>
-          <strong id="rsi">—</strong>
-        </div>
-      </div>
-
-      <ul class="reasons" id="reasons">
-        <li>جارٍ تحميل بيانات الشموع...</li>
-      </ul>
-
-      <p class="notice">
-        إشارة تعليمية مبنية على قواعد محددة، وليست ضمانًا أو توصية مالية.
-        لا تشمل الرسوم والانزلاق السعري.
+      <p id="status" class="status" aria-live="polite">
+        جاري تجهيز القناص...
       </p>
-    </section>
 
-    <section class="card">
-      <h2 class="section-title">الشارت وأدوات الرسم</h2>
-      <div class="chart" id="chart"></div>
-      <p class="notice">
-        الشارت من TradingView، وبيانات التحليل من السوق الفوري في Binance.
-        قد تختلف الأسعار أو تتأخر حسب المصدر والشبكة.
+      <div id="results" class="results"></div>
+
+      <p class="note">
+        يستخدم القناص آخر شمعة مكتملة ويقارن حجمها بمتوسط
+        20 شمعة مكتملة سابقة. يُعاد الفحص بعد دقيقة من انتهاء
+        الفحص السابق ما دامت الصفحة مفتوحة.
+      </p>
+
+      <p class="note warning">
+        تنبيه: ارتفاع التداول لا يثبت دخول أموال جديدة أو نشاط حوت
+        واحد، ولا يُعد توصية تداول. العقود الآجلة عالية المخاطر؛
+        اختبر الإشارات واستشر مختصًا ماليًا مؤهلًا قبل اتخاذ قرار.
       </p>
     </section>
   </main>
 
-  <footer>
-    المعلومات للمتابعة والتعليم فقط، وليست نصيحة مالية.
-  </footer>
-
   <script>
-    const $ = id => document.getElementById(id);
+    (() => {
+      "use strict";
 
-    const intervalNames = {
-      "5m": "5 دقائق",
-      "15m": "15 دقيقة",
-      "1h": "ساعة",
-      "4h": "4 ساعات",
-      "1d": "يوم"
-    };
+      const API = "https://fapi.binance.com";
 
-    const chartIntervals = {
-      "5m": "5",
-      "15m": "15",
-      "1h": "60",
-      "4h": "240",
-      "1d": "D"
-    };
+      // تقليل عدد الطلبات المتزامنة لتخفيف الضغط على واجهة Binance.
+      const WORKERS = 3;
+      const REQUEST_DELAY = 500;
+      const SCAN_DELAY = 60 * 1000;
 
-    function formatPrice(value) {
-      if (!Number.isFinite(value)) return "—";
-      if (value >= 1000) return value.toFixed(2);
-      if (value >= 1) return value.toFixed(4);
-      return value.toFixed(8);
-    }
+      const scanBtn = document.getElementById("scanBtn");
+      const status = document.getElementById("status");
+      const results = document.getElementById("results");
+      const intervalInput = document.getElementById("interval");
+      const multiplierInput = document.getElementById("volumeMultiplier");
+      const thresholdInput = document.getElementById("flowThreshold");
+      const minVolumeInput = document.getElementById("minVolume");
 
-    function average(values) {
-      return values.reduce((sum, value) => sum + value, 0) / values.length;
-    }
+      let scanning = false;
+      let nextScanTimer = null;
 
-    // RSI باستخدام متوسط مكاسب وخسائر آخر 14 شمعة.
-    function calculateRSI(closes, period = 14) {
-      if (closes.length < period + 1) return null;
+      const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-      let gains = 0;
-      let losses = 0;
-      const start = closes.length - period;
+      async function getJSON(path) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
 
-      for (let i = start; i < closes.length; i++) {
-        const difference = closes[i] - closes[i - 1];
-        if (difference > 0) gains += difference;
-        else losses += Math.abs(difference);
+        try {
+          const response = await fetch(API + path, {
+            signal: controller.signal
+          });
+
+          if (!response.ok) {
+            const error = new Error("HTTP " + response.status);
+            error.status = response.status;
+            throw error;
+          }
+
+          return await response.json();
+        } finally {
+          clearTimeout(timeout);
+        }
       }
 
-      if (gains === 0 && losses === 0) return 50;
-      if (losses === 0) return 100;
-
-      const relativeStrength = gains / losses;
-      return 100 - (100 / (1 + relativeStrength));
-    }
-
-    function showChart(symbol, interval) {
-      const chart = $("chart");
-      chart.replaceChildren();
-
-      const iframe = document.createElement("iframe");
-      const params = new URLSearchParams({
-        symbol: "BINANCE:" + symbol,
-        interval: chartIntervals[interval],
-        theme: "dark",
-        style: "1",
-        locale: "ar",
-        toolbar_bg: "#101827",
-        hide_top_toolbar: "0",
-        hide_legend: "0",
-        save_image: "0"
-      });
-
-      iframe.src = "https://s.tradingview.com/widgetembed/?" + params;
-      iframe.title = "شارت " + symbol;
-      iframe.allowFullscreen = true;
-      chart.appendChild(iframe);
-    }
-
-    function resetAnalysis() {
-      $("price").textContent = "—";
-      $("change").textContent = "—";
-      $("change").classList.remove("negative");
-      $("entry").textContent = "—";
-      $("stop").textContent = "—";
-      $("target").textContent = "—";
-      $("rsi").textContent = "—";
-      $("strategySignal").textContent = "جارٍ التحليل...";
-      $("strategySignal").style.color = "var(--yellow)";
-      $("headline").textContent = "جارٍ تحميل البيانات...";
-      $("reasons").replaceChildren();
-    }
-
-    function addReason(text) {
-      const item = document.createElement("li");
-      item.textContent = text;
-      $("reasons").appendChild(item);
-    }
-
-    async function fetchJSON(url) {
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error("تعذر الحصول على بيانات العملة من Binance.");
-      }
-      return response.json();
-    }
-
-    async function loadMarket() {
-      const symbol = $("symbol").value.trim().toUpperCase();
-      const interval = $("interval").value;
-      const error = $("error");
-      const button = $("loadButton");
-
-      error.textContent = "";
-
-      if (!/^[A-Z0-9]{4,20}$/.test(symbol)) {
-        error.textContent = "اكتب رمزًا صحيحًا، مثل BTCUSDT أو CVCUSDT.";
-        return;
+      function formatNumber(value, digits = 2) {
+        return new Intl.NumberFormat("en-US", {
+          maximumFractionDigits: digits
+        }).format(value);
       }
 
-      $("symbol").value = symbol;
-      $("pairName").textContent = symbol;
-      $("timeframeTag").textContent = intervalNames[interval];
-
-      resetAnalysis();
-      showChart(symbol, interval);
-      button.disabled = true;
-
-      try {
-        const base = "https://api.binance.com/api/v3/";
-        const tickerURL = base + "ticker/24hr?symbol=" + encodeURIComponent(symbol);
-        const candlesURL = base + "klines?symbol=" + encodeURIComponent(symbol)
-          + "&interval=" + encodeURIComponent(interval) + "&limit=102";
-
-        const [ticker, candles] = await Promise.all([
-          fetchJSON(tickerURL),
-          fetchJSON(candlesURL)
-        ]);
-
-        // نستبعد الشمعة الأخيرة لأنها قد تكون غير مكتملة.
-        const closedCandles = candles.slice(0, -1);
-        const closes = closedCandles.map(candle => Number(candle[4]));
-
-        if (closes.length < 51 || closes.some(value => !Number.isFinite(value))) {
-          throw new Error("لا توجد شموع كافية لحساب الاستراتيجية.");
-        }
-
-        const currentPrice = Number(ticker.lastPrice);
-        const change = Number(ticker.priceChangePercent);
-
-        if (!Number.isFinite(currentPrice) || !Number.isFinite(change)) {
-          throw new Error("بيانات السعر غير متاحة حاليًا.");
-        }
-
-        const lastClose = closes[closes.length - 1];
-        const previousClose = closes[closes.length - 2];
-        const sma20 = average(closes.slice(-20));
-        const sma50 = average(closes.slice(-50));
-        const rsi = calculateRSI(closes);
-
-        // نموذج مبسط: اتجاه صاعد، ارتداد قريب من متوسط 20،
-        // وإغلاق أعلى من الإغلاق السابق مع RSI بين 40 و70.
-        const uptrend = sma20 > sma50;
-        const nearAverage = Math.abs(lastClose - sma20) / sma20 <= 0.03;
-        const bounced = lastClose > previousClose;
-        const rsiSuitable = rsi >= 40 && rsi <= 70;
-        const buy = uptrend && nearAverage && bounced && rsiSuitable;
-
-        $("price").textContent = formatPrice(currentPrice);
-        $("change").textContent = (change >= 0 ? "+" : "") + change.toFixed(2) + "% / 24h";
-        $("change").classList.toggle("negative", change < 0);
-        $("rsi").textContent = rsi.toFixed(1);
-
-        $("strategySignal").textContent = buy ? "شراء افتراضي" : "انتظار";
-        $("strategySignal").style.color = buy ? "var(--green)" : "var(--yellow)";
-        $("headline").textContent = buy
-          ? "تحققت شروط الاتجاه والارتداد"
-          : "لم تكتمل شروط الاتجاه والارتداد";
-
-        if (buy) {
-          // مستويات توضيحية ثابتة: مخاطرة 2% وهدف 4%.
-          $("entry").textContent = formatPrice(currentPrice);
-          $("stop").textContent = formatPrice(currentPrice * 0.98);
-          $("target").textContent = formatPrice(currentPrice * 1.04);
-        }
-
-        addReason(uptrend
-          ? "الاتجاه صاعد: متوسط 20 أعلى من متوسط 50."
-          : "الاتجاه غير مؤكد: متوسط 20 ليس أعلى من متوسط 50.");
-
-        addReason(nearAverage
-          ? "الإغلاق قريب من متوسط 20 بنسبة لا تتجاوز 3%."
-          : "الإغلاق بعيد عن متوسط 20 بأكثر من 3%.");
-
-        addReason(bounced
-          ? "آخر إغلاق مكتمل أعلى من الإغلاق الذي سبقه."
-          : "آخر إغلاق مكتمل لم يرتفع عن الإغلاق الذي سبقه.");
-
-        addReason("قيمة RSI لآخر 14 تغيرًا: " + rsi.toFixed(1)
-          + (rsiSuitable ? "، وهي ضمن النطاق المحدد." : "، وهي خارج النطاق المحدد."));
-
-        if (buy) {
-          addReason("الوقف والهدف افتراضيان: 2% أسفل الدخول و4% أعلاه.");
-        }
-
-      } catch (err) {
-        $("headline").textContent = "تعذر تحميل بيانات السوق";
-        $("strategySignal").textContent = "غير متاح";
-        error.textContent = (err.message || "حدث خطأ أثناء تحميل البيانات.")
-          + " تأكد من الرمز أو جرّب شبكة أخرى.";
-        addReason("لم يتم حساب الإشارة لعدم توفر البيانات.");
-      } finally {
-        button.disabled = false;
+      function formatPrice(value) {
+        return new Intl.NumberFormat("en-US", {
+          maximumFractionDigits: 8
+        }).format(value);
       }
-    }
 
-    $("loadButton").addEventListener("click", loadMarket);
+      function makeDetail(label, value) {
+        const item = document.createElement("div");
+        const title = document.createElement("span");
+        const strong = document.createElement("strong");
 
-    $("symbol").addEventListener("keydown", event => {
-      if (event.key === "Enter") loadMarket();
-    });
+        title.textContent = label + ": ";
+        strong.textContent = value;
 
-    loadMarket();
+        item.append(title, strong);
+        return item;
+      }
+
+      function renderResult(item) {
+        const card = document.createElement("article");
+        card.className = "result";
+
+        const head = document.createElement("div");
+        head.className = "result-head";
+
+        const symbol = document.createElement("span");
+        symbol.className = "symbol";
+        symbol.textContent = item.symbol;
+
+        const badge = document.createElement("span");
+        badge.className = "badge " + (item.side === "buy" ? "buy" : "sell");
+        badge.textContent = item.side === "buy"
+          ? "غلبة شراء هجومي"
+          : "غلبة بيع هجومي";
+
+        head.append(symbol, badge);
+
+        const details = document.createElement("div");
+        details.className = "details";
+
+        details.append(
+          makeDetail("سعر الإغلاق", formatPrice(item.close)),
+          makeDetail("حجم الشمعة", formatNumber(item.volume) + " USDT"),
+          makeDetail("مقارنة بالمتوسط", formatNumber(item.ratio) + "×"),
+          makeDetail("الشراء الهجومي", formatNumber(item.buyPercent) + "%"),
+          makeDetail("البيع الهجومي", formatNumber(100 - item.buyPercent) + "%"),
+          makeDetail("تغير الشمعة", formatNumber(item.change) + "%")
+        );
+
+        card.append(head, details);
+        return card;
+      }
+
+      function analyze(symbol, candles, settings) {
+        // تطلب 22 شمعة: الحالية غير المكتملة + 21 مكتملة.
+        if (!Array.isArray(candles) || candles.length < 22) return null;
+
+        const completed = candles.slice(0, -1);
+        const latest = completed[completed.length - 1];
+        const previous = completed.slice(-21, -1);
+
+        if (previous.length !== 20) return null;
+
+        const volume = Number(latest[7]);
+        const takerBuyVolume = Number(latest[10]);
+        const open = Number(latest[1]);
+        const close = Number(latest[4]);
+
+        const average = previous.reduce((sum, candle) => {
+          return sum + Number(candle[7]);
+        }, 0) / previous.length;
+
+        if (
+          !Number.isFinite(volume) ||
+          !Number.isFinite(takerBuyVolume) ||
+          !Number.isFinite(open) ||
+          !Number.isFinite(close) ||
+          !Number.isFinite(average) ||
+          volume <= 0 ||
+          average <= 0 ||
+          open <= 0
+        ) {
+          return null;
+        }
+
+        const ratio = volume / average;
+        const buyPercent = (takerBuyVolume / volume) * 100;
+        const sellPercent = 100 - buyPercent;
+
+        if (
+          ratio < settings.multiplier ||
+          volume < settings.minVolume ||
+          Math.max(buyPercent, sellPercent) < settings.threshold
+        ) {
+          return null;
+        }
+
+        return {
+          symbol,
+          close,
+          volume,
+          ratio,
+          buyPercent,
+          change: ((close - open) / open) * 100,
+          side: buyPercent >= sellPercent ? "buy" : "sell"
+        };
+      }
+
+      async function scan() {
+        if (scanning) return;
+
+        clearTimeout(nextScanTimer);
+        scanning = true;
+        scanBtn.disabled = true;
+        results.replaceChildren();
+        status.textContent = "جاري تحميل قائمة العقود...";
+
+        const settings = {
+          interval: intervalInput.value,
+          multiplier: Number(multiplierInput.value),
+          threshold: Number(thresholdInput.value),
+          minVolume: Math.max(0, Number(minVolumeInput.value) || 0)
+        };
+
+        try {
+          const exchangeInfo = await getJSON("/fapi/v1/exchangeInfo");
+
+          const symbols = exchangeInfo.symbols
+            .filter(item =>
+              item.status === "TRADING" &&
+              item.contractType === "PERPETUAL" &&
+              item.quoteAsset === "USDT"
+            )
+            .map(item => item.symbol);
+
+          if (!symbols.length) {
+            throw new Error("لم تُرجع المنصة عقودًا متاحة.");
+          }
+
+          const matches = [];
+          let index = 0;
+          let completed = 0;
+          let failures = 0;
+          let stopped = false;
+
+          async function worker() {
+            while (!stopped) {
+              const current = index++;
+              if (current >= symbols.length) return;
+
+              const symbol = symbols[current];
+
+              try {
+                const params = new URLSearchParams({
+                  symbol,
+                  interval: settings.interval,
+                  limit: "22"
+                });
+
+                const candles = await getJSON(
+                  "/fapi/v1/klines?" + params.toString()
+                );
+
+                const match = analyze(symbol, candles, settings);
+                if (match) matches.push(match);
+              } catch (error) {
+                failures++;
+
+                if (error.status === 418 || error.status === 429) {
+                  stopped = true;
+                }
+              }
+
+              completed++;
+
+              status.textContent =
+                "جاري الفحص: " + completed + " / " + symbols.length +
+                " | النتائج: " + matches.length +
+                " | الطلبات الفاشلة: " + failures;
+
+              await sleep(REQUEST_DELAY);
+            }
+          }
+
+          await Promise.all(
+            Array.from(
+              { length: Math.min(WORKERS, symbols.length) },
+              () => worker()
+            )
+          );
+
+          matches.sort((a, b) => b.ratio - a.ratio);
+
+          for (const item of matches) {
+            results.appendChild(renderResult(item));
+          }
+
+          const time = new Date().toLocaleTimeString("ar");
+
+          if (stopped) {
+            status.textContent =
+              "توقف الفحص بسبب حد طلبات Binance. " +
+              "النتائج المعروضة جزئية. حاول لاحقًا.";
+          } else if (failures > 0) {
+            status.textContent =
+              "اكتمل الفحص جزئيًا الساعة " + time +
+              ". النتائج: " + matches.length +
+              "، والطلبات الفاشلة: " + failures + ".";
+          } else {
+            status.textContent =
+              "اكتمل فحص " + completed + " عقدًا الساعة " + time +
+              ". النتائج المطابقة: " + matches.length + ".";
+          }
+        } catch (error) {
+          status.textContent =
+            "تعذر الاتصال ببيانات Binance. تحقق من الاتصال وإتاحة " +
+            "المنصة في منطقتك أو جرّب تشغيل الصفحة عبر خادم محلي.";
+        } finally {
+          scanning = false;
+          scanBtn.disabled = false;
+
+          nextScanTimer = setTimeout(scan, SCAN_DELAY);
+        }
+      }
+
+      scanBtn.addEventListener("click", scan);
+      scan();
+    })();
   </script>
 </body>
 </html>
