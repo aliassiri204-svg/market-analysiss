@@ -6,7 +6,9 @@
   <title>رصد فرص السوق</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -18,7 +20,7 @@
     .container {
       max-width: 1100px;
       margin: auto;
-      padding: 24px 16px;
+      padding: 24px 16px 50px;
     }
 
     .hero {
@@ -28,8 +30,15 @@
       background: linear-gradient(135deg, #182b48, #111b2e);
     }
 
-    h1 { margin: 0 0 12px; font-size: 26px; }
-    h2 { font-size: 20px; }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 26px;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
 
     p {
       color: #b1c0d5;
@@ -50,126 +59,232 @@
       padding: 12px 20px;
       background: #4b8cff;
       color: white;
+      font: inherit;
       font-weight: bold;
-      font-size: 15px;
       cursor: pointer;
     }
 
+    button:hover {
+      background: #3678ed;
+    }
+
     button:disabled {
-      opacity: .6;
+      opacity: 0.6;
       cursor: wait;
     }
 
-    .status { color: #aebed5; }
+    .note {
+      padding: 14px 16px;
+      border: 1px solid #504426;
+      border-radius: 12px;
+      background: #292414;
+      color: #f4dfa5;
+      line-height: 1.8;
+      font-size: 14px;
+    }
 
-    .grid {
+    .status {
+      margin: 18px 0;
+      color: #b1c0d5;
+      min-height: 25px;
+      line-height: 1.7;
+    }
+
+    .results {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
     }
 
-    .card, .info {
-      background: #152238;
-      border: 1px solid #293b54;
+    .card {
+      padding: 20px;
+      border: 1px solid #283a56;
       border-radius: 16px;
-      padding: 18px;
+      background: #121e32;
     }
 
-    .coin {
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .card-header h3 {
+      margin: 0;
+      direction: ltr;
+      text-align: right;
     }
 
     .badge {
-      color: #47e5ac;
-      background: #123c36;
       padding: 6px 10px;
-      border-radius: 20px;
+      border-radius: 8px;
       font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .buy {
+      background: #123b30;
+      color: #76e2b2;
+    }
+
+    .wait {
+      background: #3c3520;
+      color: #f3d47e;
+    }
+
+    .error {
+      background: #49262b;
+      color: #ffafb6;
+    }
+
+    .details {
+      display: grid;
+      gap: 9px;
+      font-size: 14px;
     }
 
     .row {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid #293b54;
-      color: #c7d4e6;
+      border-bottom: 1px solid #24334b;
+      padding-bottom: 8px;
     }
 
-    .row strong { color: white; direction: ltr; }
-    .note { font-size: 13px; color: #aebed5; }
-    .warning { color: #ffd18a; }
-    a { color: #8bb8ff; }
+    .row span:first-child {
+      color: #a8b9d0;
+    }
+
+    .row span:last-child {
+      direction: ltr;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .reasons {
+      margin: 16px 0 0;
+      padding: 0 20px 0 0;
+      color: #cbd8e9;
+      line-height: 1.9;
+      font-size: 14px;
+    }
+
+    .muted {
+      color: #91a4bd;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .strategy {
+      margin-top: 25px;
+      padding: 20px;
+      border: 1px solid #283a56;
+      border-radius: 16px;
+      background: #101a2c;
+    }
+
+    .strategy ul {
+      color: #b1c0d5;
+      line-height: 2;
+      padding-right: 22px;
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 22px;
+      }
+
+      .hero {
+        padding: 20px;
+      }
+
+      .results {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 
 <body>
   <main class="container">
     <section class="hero">
-      <h1>🔎 رصد فرص السوق</h1>
+      <h1>رصد فرص السوق</h1>
       <p>
-        فحص تلقائي لأعلى 15 زوجًا مقابل USDT من حيث حجم التداول
-        على Binance، باستخدام شموع الساعة المغلقة.
+        ماسح تجريبي لاستراتيجية الاتجاه والارتداد، باستخدام بيانات السوق
+        الفورية من Binance.
       </p>
-      <p class="warning">
-        تنبيه: هذه إشارات تعليمية وليست توصيات مالية شخصية،
-        ولا تضمن الربح أو تنفيذ الأوامر بالأسعار المعروضة.
+      <p class="muted">
+        الإطار الزمني: 4 ساعات. يتم التحليل باستخدام الشموع المغلقة فقط.
       </p>
     </section>
 
     <div class="controls">
-      <button id="scanButton" onclick="scanMarket()">فحص السوق الآن</button>
-      <span id="status" class="status">جارٍ التجهيز...</span>
+      <button id="scanButton" type="button">بدء فحص السوق</button>
     </div>
 
-    <section class="info">
-      <h2>كيف تُختار الفرصة؟</h2>
-      <p>
-        يُشترط أن يكون سعر إغلاق الشمعة فوق متوسط 20،
-        ومتوسط 20 فوق متوسط 50، وأن يكون RSI بين 50 و70،
-        وحجم الشمعة أعلى من متوسط حجم آخر 20 شمعة سابقة.
-      </p>
-      <p class="note">
-        سعر الدخول المعروض هو إغلاق آخر شمعة مكتملة، وليس بالضرورة
-        السعر الحالي. وقف الخسارة 2% والهدف 4% مثالان ثابتان،
-        وليسا مبنيين على مستويات دعم أو مقاومة.
+    <div class="note">
+      تنبيه: هذه الصفحة تعليمية وتجريبية، وليست توصية مالية.
+      سعر الدخول المعروض هو إغلاق آخر شمعة مغلقة، وقد يختلف عن السعر الحالي.
+      الوقف والهدف افتراضيان ولا يضمنان التنفيذ عند الأسعار المعروضة.
+    </div>
+
+    <div id="status" class="status" aria-live="polite">
+      اضغط على «بدء فحص السوق» لعرض النتائج.
+    </div>
+
+    <section id="results" class="results" aria-label="نتائج الفحص"></section>
+
+    <section class="strategy">
+      <h2>شروط استراتيجية الاتجاه والارتداد</h2>
+      <ul>
+        <li>إغلاق آخر شمعة فوق المتوسط البسيط لـ 200 شمعة.</li>
+        <li>المتوسط البسيط لـ 50 شمعة فوق متوسط 200 شمعة.</li>
+        <li>
+          يلامس أدنى سعر في آخر شمعة متوسط 50 أو ينخفض عنه،
+          ثم تغلق الشمعة فوقه.
+        </li>
+        <li>مؤشر RSI بين 50 و70 شاملًا الطرفين.</li>
+        <li>
+          حجم تداول آخر شمعة أكبر من متوسط أحجام الشموع العشرين السابقة لها.
+        </li>
+        <li>
+          الوقف عند أدنى سعر في آخر 10 شموع، والهدف يبعد عن الدخول
+          ضعف المسافة بين الدخول والوقف.
+        </li>
+      </ul>
+      <p class="muted">
+        إذا لم تتحقق جميع الشروط، تكون النتيجة «انتظار».
+        هذه القواعد نقطة بداية للاختبار وليست ضمانًا للربح.
       </p>
     </section>
-
-    <h2>الفرص المكتشفة</h2>
-    <div id="results" class="grid"></div>
-
-    <p class="note">
-      يتم تحديث الفحص كل 5 دقائق. قد تتعذر بيانات Binance حسب بلدك
-      أو الشبكة. لا تشمل هذه النسخة رصد صفقات الحيتان.
-    </p>
   </main>
 
   <script>
-    const API = "https://api.binance.com";
-    let scanning = false;
+    const API_BASE = "https://api.binance.com";
+    const INTERVAL = "4h";
+    const PAIR_COUNT = 15;
+    const CANDLE_LIMIT = 250;
 
-    function ema(values, period) {
-      let value = values[0];
-      const multiplier = 2 / (period + 1);
+    const scanButton = document.getElementById("scanButton");
+    const statusElement = document.getElementById("status");
+    const resultsElement = document.getElementById("results");
 
-      for (let i = 1; i < values.length; i++) {
-        value = (values[i] - value) * multiplier + value;
-      }
+    function average(values) {
+      if (!values.length) return null;
 
-      return value;
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
     }
 
-    function rsi(values, period = 14) {
+    function calculateRSI(closes, period = 14) {
+      if (closes.length <= period) return null;
+
       let gains = 0;
       let losses = 0;
 
-      // RSI محسوب بطريقة Wilder باستخدام جميع القيم المتاحة.
       for (let i = 1; i <= period; i++) {
-        const change = values[i] - values[i - 1];
+        const change = closes[i] - closes[i - 1];
         gains += Math.max(change, 0);
         losses += Math.max(-change, 0);
       }
@@ -177,191 +292,323 @@
       let avgGain = gains / period;
       let avgLoss = losses / period;
 
-      for (let i = period + 1; i < values.length; i++) {
-        const change = values[i] - values[i - 1];
-        avgGain = (avgGain * (period - 1) + Math.max(change, 0)) / period;
-        avgLoss = (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
+      for (let i = period + 1; i < closes.length; i++) {
+        const change = closes[i] - closes[i - 1];
+
+        avgGain =
+          (avgGain * (period - 1) + Math.max(change, 0)) / period;
+
+        avgLoss =
+          (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
       }
 
-      if (avgLoss === 0) return avgGain === 0 ? 50 : 100;
-      return 100 - (100 / (1 + avgGain / avgLoss));
+      if (avgLoss === 0 && avgGain === 0) return 50;
+      if (avgLoss === 0) return 100;
+
+      const relativeStrength = avgGain / avgLoss;
+      return 100 - (100 / (1 + relativeStrength));
     }
 
     function formatPrice(value) {
-      return Number(value).toLocaleString("en-US", {
-        maximumFractionDigits: 8
+      if (!Number.isFinite(value)) return "—";
+
+      return new Intl.NumberFormat("en-US", {
+        maximumSignificantDigits: 8
+      }).format(value);
+    }
+
+    function formatDate(timestamp) {
+      return new Date(timestamp).toLocaleString("ar", {
+        dateStyle: "short",
+        timeStyle: "short"
       });
     }
 
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&",
+        "<": "<",
+        ">": ">",
+        '"': """,
+        "'": "'"
+      })[character]);
+    }
+
     async function fetchJSON(path) {
-      const response = await fetch(API + path);
+      const response = await fetch(API_BASE + path);
 
       if (!response.ok) {
-        throw new Error("تعذر الاتصال ببيانات Binance");
+        throw new Error(`خطأ من مصدر البيانات: HTTP ${response.status}`);
       }
 
       return response.json();
     }
 
-    async function analyzeCoin(symbol) {
-      const data = await fetchJSON(
-        "/api/v3/klines?symbol=" +
-        encodeURIComponent(symbol) +
-        "&interval=1h&limit=120"
+    async function getTopPairs() {
+      const [exchangeInfo, tickers] = await Promise.all([
+        fetchJSON("/api/v3/exchangeInfo"),
+        fetchJSON("/api/v3/ticker/24hr")
+      ]);
+
+      // اختيار أزواج USDT المتاحة للتداول الفوري فقط.
+      const validSymbols = new Set(
+        exchangeInfo.symbols
+          .filter(item =>
+            item.status === "TRADING" &&
+            item.quoteAsset === "USDT" &&
+            item.isSpotTradingAllowed === true
+          )
+          .map(item => item.symbol)
       );
 
-      // نستبعد آخر شمعة لأنها قد لا تكون اكتملت بعد.
-      const candles = data.slice(0, -1);
-      if (candles.length < 60) return null;
+      return tickers
+        .filter(item =>
+          validSymbols.has(item.symbol) &&
+          Number.isFinite(Number(item.quoteVolume))
+        )
+        .sort((a, b) => Number(b.quoteVolume) - Number(a.quoteVolume))
+        .slice(0, PAIR_COUNT)
+        .map(item => item.symbol);
+    }
 
-      const closes = candles.map(c => Number(c[4]));
-      const volumes = candles.map(c => Number(c[5]));
+    async function getClosedCandles(symbol) {
+      const path =
+        `/api/v3/klines?symbol=${encodeURIComponent(symbol)}` +
+        `&interval=${INTERVAL}&limit=${CANDLE_LIMIT}`;
 
-      const price = closes[closes.length - 1];
-      const currentVolume = volumes[volumes.length - 1];
-      const previousVolumes = volumes.slice(-21, -1);
-      const averageVolume =
-        previousVolumes.reduce((sum, v) => sum + v, 0) /
-        previousVolumes.length;
+      const data = await fetchJSON(path);
+      const now = Date.now();
 
-      const ema20 = ema(closes, 20);
-      const ema50 = ema(closes, 50);
-      const rsiValue = rsi(closes);
+      return data
+        .filter(candle => Number(candle[6]) < now)
+        .map(candle => ({
+          open: Number(candle[1]),
+          high: Number(candle[2]),
+          low: Number(candle[3]),
+          close: Number(candle[4]),
+          volume: Number(candle[5]),
+          closeTime: Number(candle[6])
+        }));
+    }
 
-      const matched =
-        price > ema20 &&
-        ema20 > ema50 &&
-        rsiValue >= 50 &&
-        rsiValue <= 70 &&
-        currentVolume > averageVolume;
+    function analyzeCandles(candles) {
+      if (candles.length < 200) {
+        throw new Error("لا توجد شموع مغلقة كافية للتحليل.");
+      }
 
-      if (!matched) return null;
+      const closes = candles.map(candle => candle.close);
+      const last = candles[candles.length - 1];
+
+      const ma50 = average(closes.slice(-50));
+      const ma200 = average(closes.slice(-200));
+      const rsi = calculateRSI(closes, 14);
+
+      // متوسط 20 شمعة قبل شمعة الإشارة، دون احتسابها.
+      const previousVolumes = candles
+        .slice(-21, -1)
+        .map(candle => candle.volume);
+
+      const averageVolume = average(previousVolumes);
+
+      const recentLow = Math.min(
+        ...candles.slice(-10).map(candle => candle.low)
+      );
+
+      const checks = [
+        {
+          passed: last.close > ma200,
+          label: "الإغلاق فوق متوسط 200"
+        },
+        {
+          passed: ma50 > ma200,
+          label: "متوسط 50 فوق متوسط 200"
+        },
+        {
+          passed: last.low <= ma50 && last.close > ma50,
+          label: "ملامسة متوسط 50 والإغلاق فوقه"
+        },
+        {
+          passed: rsi >= 50 && rsi <= 70,
+          label: "مؤشر RSI بين 50 و70"
+        },
+        {
+          passed: last.volume > averageVolume,
+          label: "الحجم أعلى من متوسط 20 شمعة سابقة"
+        }
+      ];
+
+      const entry = last.close;
+      const stop = recentLow;
+      const risk = entry - stop;
+
+      const validRisk = Number.isFinite(risk) && risk > 0;
+      const isBuy = checks.every(check => check.passed) && validRisk;
+      const target = validRisk ? entry + risk * 2 : null;
 
       return {
-        symbol,
-        price,
-        stop: price * 0.98,
-        target: price * 1.04,
-        rsi: rsiValue,
-        volumeRatio: currentVolume / averageVolume
+        entry,
+        stop,
+        target,
+        ma50,
+        ma200,
+        rsi,
+        closeTime: last.closeTime,
+        checks,
+        validRisk,
+        isBuy
       };
     }
 
-    function displayResults(opportunities) {
-      const results = document.getElementById("results");
+    function renderCard(symbol, analysis) {
+      const badgeClass = analysis.isBuy ? "buy" : "wait";
+      const badgeText = analysis.isBuy ? "إشارة شراء" : "انتظار";
 
-      if (!opportunities.length) {
-        results.innerHTML = `
-          <div class="info">
-            لم تتوفر فرصة مطابقة للشروط في العملات التي تم فحصها.
-            الأفضل انتظار تحقق الشروط.
+      const tradeRows = analysis.isBuy
+        ? `
+          <div class="row">
+            <span>الدخول الافتراضي</span>
+            <span>${formatPrice(analysis.entry)}</span>
           </div>
-        `;
-        return;
-      }
-
-      results.innerHTML = opportunities.map(coin => `
-        <article class="card">
-          <div class="coin">
-            <h2 dir="ltr">${coin.symbol}</h2>
-            <span class="badge">شروط شراء متحققة</span>
+          <div class="row">
+            <span>وقف الخسارة</span>
+            <span>${formatPrice(analysis.stop)}</span>
           </div>
-
+          <div class="row">
+            <span>الهدف الافتراضي</span>
+            <span>${formatPrice(analysis.target)}</span>
+          </div>
+          <div class="row">
+            <span>المخاطرة إلى العائد</span>
+            <span>1 : 2</span>
+          </div>
+        `
+        : `
           <div class="row">
             <span>إغلاق آخر شمعة</span>
-            <strong>${formatPrice(coin.price)} USDT</strong>
+            <span>${formatPrice(analysis.entry)}</span>
+          </div>
+        `;
+
+      const checksHTML = analysis.checks
+        .map(check =>
+          `<li>${check.passed ? "✓" : "✗"} ${escapeHTML(check.label)}</li>`
+        )
+        .join("");
+
+      const riskWarning = analysis.validRisk
+        ? ""
+        : "<li>✗ تعذر حساب وقف مناسب أسفل الدخول.</li>";
+
+      return `
+        <article class="card">
+          <div class="card-header">
+            <h3>${escapeHTML(symbol)}</h3>
+            <span class="badge ${badgeClass}">${badgeText}</span>
           </div>
 
-          <div class="row">
-            <span>وقف افتراضي −2%</span>
-            <strong>${formatPrice(coin.stop)} USDT</strong>
+          <div class="details">
+            ${tradeRows}
+
+            <div class="row">
+              <span>متوسط 50</span>
+              <span>${formatPrice(analysis.ma50)}</span>
+            </div>
+
+            <div class="row">
+              <span>متوسط 200</span>
+              <span>${formatPrice(analysis.ma200)}</span>
+            </div>
+
+            <div class="row">
+              <span>RSI</span>
+              <span>${analysis.rsi.toFixed(2)}</span>
+            </div>
           </div>
 
-          <div class="row">
-            <span>هدف افتراضي +4%</span>
-            <strong>${formatPrice(coin.target)} USDT</strong>
-          </div>
+          <ul class="reasons">
+            ${checksHTML}
+            ${riskWarning}
+          </ul>
 
-          <div class="row">
-            <span>RSI</span>
-            <strong>${coin.rsi.toFixed(1)}</strong>
-          </div>
-
-          <div class="row">
-            <span>الحجم مقارنة بالمتوسط</span>
-            <strong>${coin.volumeRatio.toFixed(2)}x</strong>
-          </div>
-
-          <p class="note">
-            تحقق من السعر الحالي والسيولة قبل أي قرار.
+          <p class="muted">
+            وقت إغلاق الشمعة حسب توقيت جهازك:
+            ${escapeHTML(formatDate(analysis.closeTime))}
           </p>
         </article>
-      `).join("");
+      `;
+    }
+
+    function renderErrorCard(symbol) {
+      return `
+        <article class="card">
+          <div class="card-header">
+            <h3>${escapeHTML(symbol)}</h3>
+            <span class="badge error">تعذر التحليل</span>
+          </div>
+          <p>تعذر جلب بيانات كافية لهذا الزوج أو تحليلها.</p>
+        </article>
+      `;
     }
 
     async function scanMarket() {
-      if (scanning) return;
-
-      scanning = true;
-      const button = document.getElementById("scanButton");
-      const status = document.getElementById("status");
-      const results = document.getElementById("results");
-
-      button.disabled = true;
-      status.textContent = "جارٍ جلب البيانات وفحص العملات...";
-      results.innerHTML = "";
+      scanButton.disabled = true;
+      resultsElement.innerHTML = "";
+      statusElement.textContent = "جارٍ جلب أزواج السوق والبيانات...";
 
       try {
-        const tickers = await fetchJSON("/api/v3/ticker/24hr");
+        const symbols = await getTopPairs();
 
-        const symbols = tickers
-          .filter(t =>
-            /^[A-Z0-9]+USDT$/.test(t.symbol) &&
-            Number(t.quoteVolume) > 0 &&
-            !/(UP|DOWN|BULL|BEAR)USDT$/.test(t.symbol) &&
-            !["USDCUSDT", "FDUSDUSDT", "TUSDUSDT", "DAIUSDT"].includes(t.symbol)
-          )
-          .sort((a, b) => Number(b.quoteVolume) - Number(a.quoteVolume))
-          .slice(0, 15)
-          .map(t => t.symbol);
-
-        if (!symbols.length) throw new Error("لم يتم العثور على أزواج للفحص.");
-
-        const checks = await Promise.allSettled(symbols.map(analyzeCoin));
-        const successful = checks.filter(c => c.status === "fulfilled");
-        const failed = checks.length - successful.length;
-
-        if (!successful.length) {
-          throw new Error("تعذر فحص العملات حاليًا.");
+        if (!symbols.length) {
+          throw new Error("لم يتم العثور على أزواج متاحة.");
         }
 
-        const opportunities = successful
-          .map(c => c.value)
-          .filter(Boolean);
+        statusElement.textContent =
+          `جارٍ تحليل ${symbols.length} زوجًا على إطار الأربع ساعات...`;
 
-        displayResults(opportunities);
+        const results = await Promise.all(
+          symbols.map(async symbol => {
+            try {
+              const candles = await getClosedCandles(symbol);
+              return {
+                symbol,
+                analysis: analyzeCandles(candles)
+              };
+            } catch (error) {
+              console.error(`تعذر تحليل ${symbol}:`, error);
+              return { symbol, error: true };
+            }
+          })
+        );
 
-        const time = new Date().toLocaleTimeString("ar");
-        status.textContent =
-          `آخر فحص: ${time} — تم فحص ${successful.length} زوجًا` +
-          (failed ? `، وتعذر فحص ${failed}` : "");
+        const buyCount = results.filter(
+          result => result.analysis && result.analysis.isBuy
+        ).length;
+
+        const errorCount = results.filter(result => result.error).length;
+
+        resultsElement.innerHTML = results
+          .map(result =>
+            result.error
+              ? renderErrorCard(result.symbol)
+              : renderCard(result.symbol, result.analysis)
+          )
+          .join("");
+
+        statusElement.textContent =
+          `اكتمل الفحص: ${buyCount} إشارة شراء من أصل ${symbols.length} زوجًا.` +
+          (errorCount ? ` تعذر تحليل ${errorCount} زوجًا.` : "");
       } catch (error) {
-        status.textContent = "تعذر إكمال الفحص.";
-        results.innerHTML = "";
+        console.error(error);
 
-        const message = document.createElement("div");
-        message.className = "info";
-        message.textContent =
-          "تعذر جلب البيانات. تحقق من اتصالك أو من توفر Binance في منطقتك، ثم حاول مرة أخرى.";
-        results.appendChild(message);
+        statusElement.textContent =
+          "تعذر فحص السوق. تحقق من اتصال الإنترنت أو من إمكانية الوصول " +
+          "إلى Binance من منطقتك، ثم حاول مجددًا.";
       } finally {
-        scanning = false;
-        button.disabled = false;
+        scanButton.disabled = false;
       }
     }
 
-    scanMarket();
-    setInterval(scanMarket, 5 * 60 * 1000);
+    scanButton.addEventListener("click", scanMarket);
   </script>
 </body>
 </html>
