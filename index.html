@@ -3,34 +3,782 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>تحليل السوق</title>
+  <title>منصة تحليل السوق</title>
 
   <style>
+    :root {
+      --bg: #0b1220;
+      --card: #152238;
+      --border: #293b54;
+      --text: #edf4ff;
+      --muted: #a9b9ce;
+      --green: #22c997;
+      --red: #ff6474;
+      --blue: #5599ff;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f3f6fa;
-      color: #172b4d;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    header {
+      padding: 22px 16px;
+      background: #101d31;
       text-align: center;
-      padding: 30px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 23px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 14px;
     }
 
     .card {
-      background: white;
-      max-width: 600px;
-      margin: 30px auto;
-      padding: 25px;
-      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+    }
+
+    .controls, .tools, .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    input, select, button, textarea {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid #3b506e;
+    }
+
+    input, select, textarea {
+      background: #0e192b;
+      color: white;
+      padding: 10px;
+    }
+
+    input, select {
+      min-height: 42px;
+    }
+
+    button {
+      background: #235ca7;
+      color: white;
+      padding: 10px 14px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+
+    button:hover, button.active {
+      background: #347fe2;
+    }
+
+    button.secondary {
+      background: #273b56;
+    }
+
+    .stats {
+      margin-top: 16px;
+    }
+
+    .stat {
+      flex: 1 1 140px;
+      background: #101c2e;
+      border-radius: 9px;
+      padding: 12px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .stat strong {
+      font-size: 16px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    .status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      margin-top: 12px;
+      background: #0d1829;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      margin: 10px 0 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: normal;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    .notice {
+      color: #cbd7e8;
+      font-size: 12px;
+      line-height: 1.9;
+    }
+
+    @media (max-width: 600px) {
+      .chart-wrap { height: 320px; }
+      h1 { font-size: 20px; }
+      .controls label { flex: 1 1 120px; }
+      .controls input, .controls select { width: 100%; }
     }
   </style>
 </head>
 
 <body>
-  <div class="card">
-    <h1>مرحباً بك في موقع تحليل السوق</h1>
-    <p>تابع أحدث تحليلات السوق وملاحظاته هنا.</p>
+  <header>
+    <h1>📊 منصة تحليل السوق</h1>
+    <p>أسعار وشموع وصفقات كبيرة من Binance</p>
+  </header>
 
-    <h2>آخر التحليلات</h2>
-    <p>سيتم نشر أول تحليل قريباً.</p>
-  </div>
+  <main>
+    <section class="card">
+      <h2>العملة والإطار الزمني</h2>
+
+      <div class="controls">
+        <label>
+          زوج التداول مقابل USDT
+          <input id="symbol" value="BTCUSDT" dir="ltr">
+        </label>
+
+        <label>
+          الإطار الزمني
+          <select id="interval">
+            <option value="1m">دقيقة</option>
+            <option value="5m">5 دقائق</option>
+            <option value="15m">15 دقيقة</option>
+            <option value="1h" selected>ساعة</option>
+            <option value="4h">4 ساعات</option>
+            <option value="1d">يوم</option>
+          </select>
+        </label>
+
+        <button id="loadBtn">عرض البيانات</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span>آخر سعر USDT</span>
+          <strong id="price">—</strong>
+        </div>
+
+        <div class="stat">
+          <span>التغير خلال 24 ساعة</span>
+          <strong id="change">—</strong>
+        </div>
+
+        <div class="stat">
+          <span>حجم التداول خلال 24 ساعة USDT</span>
+          <strong id="volume">—</strong>
+        </div>
+      </div>
+
+      <div id="status" class="status">جارٍ تحميل البيانات...</div>
+    </section>
+
+    <section class="card">
+      <h2>الشارت وأدوات الرسم</h2>
+
+      <div class="tools">
+        <button class="tool active" data-tool="none">عرض</button>
+        <button class="tool" data-tool="trend">خط اتجاه</button>
+        <button class="tool" data-tool="horizontal">خط أفقي</button>
+        <button id="undoBtn" class="secondary">تراجع</button>
+        <button id="clearBtn" class="secondary">مسح الرسم</button>
+      </div>
+
+      <p class="hint">
+        لخط الاتجاه: المس نقطتين على الشارت. للخط الأفقي: المس مستوى السعر.
+        الرسومات تبقى أثناء فتح الصفحة، وتُمسح عند تغيير العملة أو الإطار الزمني.
+      </p>
+
+      <div class="chart-wrap" id="chartWrap">
+        <canvas id="chart"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🐋 الصفقات الكبيرة الأخيرة</h2>
+
+      <div class="controls">
+        <label>
+          الحد الأدنى للصفقة بالدولار USDT
+          <input id="minTrade" type="number" min="0" value="10000" dir="ltr">
+        </label>
+
+        <button id="tradesBtn">تحديث الصفقات</button>
+      </div>
+
+      <p class="hint">
+        تُفحص أحدث 1000 صفقة مجمّعة متاحة للزوج المحدد.
+        الشراء أو البيع هنا يعبر عن جهة الصفقة النشطة، وليس هوية المتداول.
+        قد لا تظهر نتائج إذا كانت الصفقات أقل من الحد المحدد.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الوقت</th>
+              <th>النوع</th>
+              <th>السعر</th>
+              <th>الكمية</th>
+              <th>القيمة التقريبية USDT</th>
+            </tr>
+          </thead>
+          <tbody id="tradesBody">
+            <tr><td colspan="5">جارٍ التحميل...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="tradesStatus" class="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>📝 ملاحظات التحليل</h2>
+
+      <textarea id="notes" placeholder="اكتب تحليلك ومستويات الدعم والمقاومة هنا..."></textarea>
+
+      <div class="tools" style="margin-top: 10px;">
+        <button id="saveNotes">حفظ الملاحظات</button>
+        <span id="notesStatus" class="status"></span>
+      </div>
+
+      <p class="hint">
+        تُحفظ الملاحظات في متصفح هذا الجهاز فقط، وليست منشورة للزوار.
+      </p>
+    </section>
+
+    <section class="card notice">
+      <strong>تنبيه:</strong>
+      البيانات والمعلومات للمتابعة والتحليل فقط، وليست توصية مالية.
+      الصفقات الكبيرة لا تثبت دخول حوت ولا تضمن حركة السعر.
+      استشر مختصًا ماليًا قبل اتخاذ قرار استثماري.
+    </section>
+  </main>
+
+  <script>
+    const API = "https://api.binance.com";
+    const $ = id => document.getElementById(id);
+
+    const canvas = $("chart");
+    const ctx = canvas.getContext("2d");
+
+    let symbol = "BTCUSDT";
+    let interval = "1h";
+    let candles = [];
+    let drawings = [];
+    let pendingPoint = null;
+    let tool = "none";
+    let chartInfo = null;
+    let requestVersion = 0;
+
+    function formatNumber(value, digits = 2) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "—";
+      return n.toLocaleString("en-US", {
+        maximumFractionDigits: digits
+      });
+    }
+
+    function priceDigits(value) {
+      const n = Number(value);
+      if (n >= 100) return 2;
+      if (n >= 1) return 4;
+      return 8;
+    }
+
+    async function getJSON(path) {
+      const response = await fetch(API + path, { cache: "no-store" });
+
+      if (!response.ok) {
+        throw new Error("تعذّر الوصول للبيانات، رمز الاستجابة: " + response.status);
+      }
+
+      return response.json();
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+
+      canvas.width = Math.round(rect.width * ratio);
+      canvas.height = Math.round(rect.height * ratio);
+
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      drawChart();
+    }
+
+    function drawChart() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#0d1829";
+      ctx.fillRect(0, 0, width, height);
+
+      if (!candles.length) {
+        ctx.fillStyle = "#a9b9ce";
+        ctx.textAlign = "center";
+        ctx.font = "14px Tahoma";
+        ctx.fillText("لا توجد بيانات للشارت", width / 2, height / 2);
+        return;
+      }
+
+      const margin = { top: 20, right: 10, bottom: 30, left: 75 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+
+      const lows = candles.map(c => c.low);
+      const highs = candles.map(c => c.high);
+
+      let min = Math.min(...lows);
+      let max = Math.max(...highs);
+      const padding = (max - min || max * 0.01 || 1) * 0.08;
+
+      min -= padding;
+      max += padding;
+
+      const yFor = price =>
+        margin.top + (max - price) / (max - min) * plotHeight;
+
+      const xFor = index =>
+        margin.left + (index + 0.5) * plotWidth / candles.length;
+
+      chartInfo = { margin, plotWidth, plotHeight, min, max };
+
+      ctx.font = "11px Arial";
+      ctx.textAlign = "right";
+      ctx.strokeStyle = "#27374e";
+      ctx.fillStyle = "#a9b9ce";
+
+      for (let i = 0; i <= 5; i++) {
+        const y = margin.top + i * plotHeight / 5;
+        const value = max - i * (max - min) / 5;
+
+        ctx.beginPath();
+        ctx.moveTo(margin.left, y);
+        ctx.lineTo(width - margin.right, y);
+        ctx.stroke();
+
+        ctx.fillText(
+          formatNumber(value, priceDigits(value)),
+          margin.left - 6,
+          y + 4
+        );
+      }
+
+      const step = plotWidth / candles.length;
+      const bodyWidth = Math.max(1, Math.min(10, step * 0.65));
+
+      candles.forEach((c, i) => {
+        const x = xFor(i);
+        const rising = c.close >= c.open;
+        const color = rising ? "#22c997" : "#ff6474";
+
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+
+        ctx.beginPath();
+        ctx.moveTo(x, yFor(c.high));
+        ctx.lineTo(x, yFor(c.low));
+        ctx.stroke();
+
+        const top = Math.min(yFor(c.open), yFor(c.close));
+        const bodyHeight = Math.max(1, Math.abs(yFor(c.open) - yFor(c.close)));
+
+        ctx.fillRect(x - bodyWidth / 2, top, bodyWidth, bodyHeight);
+      });
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(margin.left, margin.top, plotWidth, plotHeight);
+      ctx.clip();
+
+      drawings.forEach(d => {
+        ctx.strokeStyle = d.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+
+        if (d.type === "horizontal") {
+          const y = yFor(d.price);
+          ctx.moveTo(margin.left, y);
+          ctx.lineTo(width - margin.right, y);
+        } else {
+          ctx.moveTo(xFor(d.a.index), yFor(d.a.price));
+          ctx.lineTo(xFor(d.b.index), yFor(d.b.price));
+        }
+
+        ctx.stroke();
+      });
+
+      if (pendingPoint) {
+        ctx.fillStyle = "#ffcf5a";
+        ctx.beginPath();
+        ctx.arc(xFor(pendingPoint.index), yFor(pendingPoint.price), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      ctx.fillStyle = "#a9b9ce";
+      ctx.textAlign = "left";
+      ctx.fillText(
+        new Date(candles[0].time).toLocaleString("ar-SA"),
+        margin.left,
+        height - 8
+      );
+
+      ctx.textAlign = "right";
+      ctx.fillText(
+        new Date(candles[candles.length - 1].time).toLocaleString("ar-SA"),
+        width - margin.right,
+        height - 8
+      );
+    }
+
+    function pointFromEvent(event) {
+      if (!chartInfo || !candles.length) return null;
+
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const { margin, plotWidth, plotHeight, min, max } = chartInfo;
+
+      if (
+        x < margin.left || x > margin.left + plotWidth ||
+        y < margin.top || y > margin.top + plotHeight
+      ) return null;
+
+      const index = Math.max(
+        0,
+        Math.min(candles.length - 1,
+          Math.floor((x - margin.left) / plotWidth * candles.length))
+      );
+
+      const price = max - (y - margin.top) / plotHeight * (max - min);
+
+      return { index, price };
+    }
+
+    canvas.addEventListener("pointerdown", event => {
+      if (tool === "none") return;
+
+      const point = pointFromEvent(event);
+      if (!point) return;
+
+      if (tool === "horizontal") {
+        drawings.push({
+          type: "horizontal",
+          price: point.price,
+          color: "#ffd166"
+        });
+      } else if (!pendingPoint) {
+        pendingPoint = point;
+      } else {
+        drawings.push({
+          type: "trend",
+          a: pendingPoint,
+          b: point,
+          color: "#5599ff"
+        });
+        pendingPoint = null;
+      }
+
+      drawChart();
+    });
+
+    document.querySelectorAll(".tool").forEach(button => {
+      button.addEventListener("click", () => {
+        tool = button.dataset.tool;
+        pendingPoint = null;
+
+        document.querySelectorAll(".tool").forEach(b => {
+          b.classList.toggle("active", b === button);
+        });
+
+        drawChart();
+      });
+    });
+
+    $("undoBtn").addEventListener("click", () => {
+      if (pendingPoint) pendingPoint = null;
+      else drawings.pop();
+      drawChart();
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      drawings = [];
+      pendingPoint = null;
+      drawChart();
+    });
+
+    async function loadMarket(version) {
+      const selectedSymbol = symbol;
+      const selectedInterval = interval;
+
+      try {
+        const [ticker, klines] = await Promise.all([
+          getJSON("/api/v3/ticker/24hr?symbol=" + encodeURIComponent(selectedSymbol)),
+          getJSON(
+            "/api/v3/klines?symbol=" + encodeURIComponent(selectedSymbol) +
+            "&interval=" + encodeURIComponent(selectedInterval) +
+            "&limit=100"
+          )
+        ]);
+
+        if (version !== requestVersion) return;
+
+        $("price").textContent = formatNumber(
+          ticker.lastPrice,
+          priceDigits(ticker.lastPrice)
+        );
+
+        const change = Number(ticker.priceChangePercent);
+        $("change").textContent = formatNumber(change, 2) + "%";
+        $("change").className = change >= 0 ? "up" : "down";
+
+        $("volume").textContent = formatNumber(ticker.quoteVolume, 0);
+
+        candles = klines.map(k => ({
+          time: Number(k[0]),
+          open: Number(k[1]),
+          high: Number(k[2]),
+          low: Number(k[3]),
+          close: Number(k[4])
+        }));
+
+        drawChart();
+
+        $("status").textContent =
+          "آخر تحديث: " + new Date().toLocaleTimeString("ar-SA") +
+          " — تحديث تلقائي كل 15 ثانية.";
+      } catch (error) {
+        if (version !== requestVersion) return;
+
+        $("status").textContent =
+          "لم تُحمّل بيانات السوق. تحقق من الزوج والاتصال، أو من توفر Binance في منطقتك. " +
+          error.message;
+      }
+    }
+
+    async function loadTrades(version) {
+      const selectedSymbol = symbol;
+      const minValue = Math.max(0, Number($("minTrade").value) || 0);
+
+      try {
+        const trades = await getJSON(
+          "/api/v3/aggTrades?symbol=" +
+          encodeURIComponent(selectedSymbol) +
+          "&limit=1000"
+        );
+
+        if (version !== requestVersion) return;
+
+        const largeTrades = trades
+          .map(t => ({
+            time: Number(t.T),
+            price: Number(t.p),
+            quantity: Number(t.q),
+            value: Number(t.p) * Number(t.q),
+            // m=true: البائع هو الطرف المبادر في الصفقة.
+            side: t.m ? "بيع نشط" : "شراء نشط"
+          }))
+          .filter(t => t.value >= minValue)
+          .reverse()
+          .slice(0, 30);
+
+        const body = $("tradesBody");
+        body.replaceChildren();
+
+        if (!largeTrades.length) {
+          const row = body.insertRow();
+          const cell = row.insertCell();
+          cell.colSpan = 5;
+          cell.textContent = "لا توجد صفقات مطابقة ضمن أحدث 1000 صفقة.";
+        } else {
+          largeTrades.forEach(t => {
+            const row = body.insertRow();
+
+            const values = [
+              new Date(t.time).toLocaleTimeString("ar-SA"),
+              t.side,
+              formatNumber(t.price, priceDigits(t.price)),
+              formatNumber(t.quantity, 6),
+              formatNumber(t.value, 2)
+            ];
+
+            values.forEach((value, index) => {
+              const cell = row.insertCell();
+              cell.textContent = value;
+
+              if (index === 1) {
+                cell.className = t.side === "شراء نشط" ? "up" : "down";
+              }
+            });
+          });
+        }
+
+        $("tradesStatus").textContent =
+          "آخر فحص: " + new Date().toLocaleTimeString("ar-SA") +
+          " — يعرض آخر 30 نتيجة مطابقة كحد أقصى.";
+      } catch (error) {
+        if (version !== requestVersion) return;
+
+        $("tradesStatus").textContent =
+          "تعذّر تحميل الصفقات. " + error.message;
+      }
+    }
+
+    function loadSelection() {
+      const nextSymbol = $("symbol").value.trim().toUpperCase();
+      const nextInterval = $("interval").value;
+
+      if (!/^[A-Z0-9]{5,20}$/.test(nextSymbol)) {
+        $("status").textContent = "أدخل رمز زوج صحيحًا، مثل BTCUSDT.";
+        return;
+      }
+
+      symbol = nextSymbol;
+      interval = nextInterval;
+      $("symbol").value = symbol;
+
+      requestVersion++;
+      drawings = [];
+      pendingPoint = null;
+      candles = [];
+
+      $("price").textContent = "—";
+      $("change").textContent = "—";
+      $("change").className = "";
+      $("volume").textContent = "—";
+      $("status").textContent = "جارٍ تحميل البيانات...";
+      $("tradesBody").innerHTML = '<tr><td colspan="5">جارٍ التحميل...</td></tr>';
+      $("tradesStatus").textContent = "";
+
+      drawChart();
+      loadMarket(requestVersion);
+      loadTrades(requestVersion);
+    }
+
+    $("loadBtn").addEventListener("click", loadSelection);
+    $("tradesBtn").addEventListener("click", () => loadTrades(requestVersion));
+
+    $("saveNotes").addEventListener("click", () => {
+      try {
+        localStorage.setItem("market-analysis-notes", $("notes").value);
+        $("notesStatus").textContent = "تم الحفظ على هذا الجهاز.";
+      } catch {
+        $("notesStatus").textContent = "تعذّر الحفظ في المتصفح.";
+      }
+    });
+
+    try {
+      $("notes").value = localStorage.getItem("market-analysis-notes") || "";
+    } catch {
+      $("notesStatus").textContent = "التخزين المحلي غير متاح.";
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    resizeCanvas();
+    loadSelection();
+
+    setInterval(() => {
+      loadMarket(requestVersion);
+      loadTrades(requestVersion);
+    }, 15000);
+  </script>
 </body>
 </html>
